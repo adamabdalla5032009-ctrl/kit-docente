@@ -18,11 +18,11 @@ window.KIT_CONFIG = {
 
   // IL TUO NUMERO WHATSAPP: tutti i pulsanti "Acquista" aprono la chat con te
   // Solo numeri, con il prefisso 39 davanti. Es. "393401234567"
-  whatsapp: "",
+  whatsapp: "393801707367",
   email: "",                       // es. "kitdocente@gmail.com"
 
   // Chi vende (obbligatorio indicare chi sei)
-  venditore: "NOME E COGNOME",
+  venditore: "Adam Abdalla",
 
   // Tempo indicativo per ricevere il codice
   tempoConsegna: "di solito entro poche ore (9:00-21:00)"
