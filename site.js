@@ -72,6 +72,8 @@
     '<div class="help-panel" role="dialog" aria-modal="true" aria-labelledby="helpTitle">' +
       '<div class="help-head"><h2 id="helpTitle">❓ Guida rapida</h2><button class="help-x" type="button" data-close aria-label="Chiudi">×</button></div>' +
       '<div class="help-body">' +
+        '<figure class="demo-gif"><a href="demo-kit.gif" target="_blank" rel="noopener"><img src="demo-kit.gif" width="390" height="720" loading="lazy" alt="Dimostrazione: compilare il modulo, vedere l&#39;anteprima, inserire il codice e scaricare i documenti"></a>' +
+        '<figcaption>▶ Guarda come funziona (25 secondi) · tocca per ingrandire</figcaption></figure>' +
         '<div class="help-steps">' +
           '<div><span>1</span>Compila il modulo, anche prima di pagare</div>' +
           '<div><span>2</span>Controlla l\'anteprima dei 3 documenti</div>' +
