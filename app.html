@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compila il kit – Kit Candidatura Docente</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231f46b8'/><text x='16' y='22' font-size='16' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'>KD</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="locked">
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="index.html"><span class="logo-mark">KD</span>Kit Candidatura Docente</a>
+    <nav><a data-buy href="index.html#come-pagare"><b>💬 Acquista</b></a></nav>
+  </div>
+</header>
+
+<div class="app-head">
+  <div class="wrap">
+    <h1>Compila i tuoi dati</h1>
+    <p>Circa 3 minuti. I campi con <b>*</b> sono necessari, gli altri compilali solo se ti riguardano. Tutto resta salvato solo su questo dispositivo.</p>
+    <div class="status">
+      <span id="badge" class="badge badge-lock">🔒 Modalità anteprima</span>
+      <form class="unlock" id="unlockForm" autocomplete="off">
+        <input id="codeInput" type="text" placeholder="KCD-XXXX-XXXX" aria-label="Codice di accesso" maxlength="16">
+        <button class="btn btn-blue btn-sm" type="submit">Sblocca</button>
+      </form>
+      <a class="btn btn-wa btn-sm" id="noCode" data-buy href="index.html#come-pagare">💬 Non hai il codice? Acquista su WhatsApp</a>
+    </div>
+    <div class="unlock-msg" id="unlockMsg"></div>
+  </div>
+</div>
+
+<div class="wrap app-layout">
+  <nav class="steps-nav" aria-label="Sezioni">
+    <a href="#s-anag"><span class="n">1</span>Dati personali</a>
+    <a href="#s-pos"><span class="n">2</span>Posti richiesti</a>
+    <a href="#s-tit"><span class="n">3</span>Titoli di studio</a>
+    <a href="#s-abil"><span class="n">4</span>CFU e abilitazioni</a>
+    <a href="#s-serv"><span class="n">5</span>Servizi nella scuola</a>
+    <a href="#s-esp"><span class="n">6</span>Altre esperienze</a>
+    <a href="#s-cert"><span class="n">7</span>Certificazioni e corsi</a>
+    <a href="#s-comp"><span class="n">8</span>Lingue e competenze</a>
+    <a href="#output"><span class="n">✓</span>I tuoi documenti</a>
+  </nav>
+
+  <main>
+    <form id="kitForm" autocomplete="on" onsubmit="return false">
+
+      <fieldset id="s-anag">
+        <legend>1. Dati personali</legend>
+        <div class="fgrid">
+          <div class="f s3"><label class="l" for="nome">Nome *</label><input type="text" id="nome" name="nome" autocomplete="given-name"></div>
+          <div class="f s3"><label class="l" for="cognome">Cognome *</label><input type="text" id="cognome" name="cognome" autocomplete="family-name"></div>
+          <div class="f s2"><label class="l" for="genere">Forma da usare *</label>
+            <select id="genere" name="genere"><option value="f">Femminile (nata, la sottoscritta)</option><option value="m">Maschile (nato, il sottoscritto)</option><option value="n">Neutra (nato/a)</option></select></div>
+          <div class="f s2"><label class="l" for="luogoNascita">Luogo di nascita *</label><input type="text" id="luogoNascita" name="luogoNascita" placeholder="Comune (Prov.)"></div>
+          <div class="f s2"><label class="l" for="dataNascita">Data di nascita *</label><input type="date" id="dataNascita" name="dataNascita"></div>
+          <div class="f s3"><label class="l" for="cf">Codice fiscale *</label><input type="text" id="cf" name="cf" maxlength="16" style="text-transform:uppercase"></div>
+          <div class="f s3"><label class="l" for="cittadinanza">Cittadinanza</label><input type="text" id="cittadinanza" name="cittadinanza" placeholder="Italiana"></div>
+          <div class="f s4"><label class="l" for="indirizzo">Indirizzo di residenza *</label><input type="text" id="indirizzo" name="indirizzo" placeholder="Via Roma 10" autocomplete="street-address"></div>
+          <div class="f s2"><label class="l" for="cap">CAP</label><input type="text" id="cap" name="cap" maxlength="5" autocomplete="postal-code"></div>
+          <div class="f s4"><label class="l" for="comune">Comune di residenza *</label><input type="text" id="comune" name="comune"></div>
+          <div class="f s2"><label class="l" for="prov">Provincia</label><input type="text" id="prov" name="prov" maxlength="2" placeholder="MI" style="text-transform:uppercase"></div>
+          <div class="f s2"><label class="l" for="tel">Cellulare *</label><input type="tel" id="tel" name="tel" autocomplete="tel"></div>
+          <div class="f s2"><label class="l" for="email">Email *</label><input type="email" id="email" name="email" autocomplete="email"></div>
+          <div class="f s2"><label class="l" for="pec">PEC <span class="opt">(facoltativa)</span></label><input type="email" id="pec" name="pec"></div>
+          <div class="f s3"><label class="l" for="luogoFirma">Luogo per la firma</label><input type="text" id="luogoFirma" name="luogoFirma" placeholder="Es. Milano"><span class="hint">Se vuoto, si usa il comune di residenza.</span></div>
+        </div>
+      </fieldset>
+
+      <fieldset id="s-pos">
+        <legend>2. Per cosa ti candidi</legend>
+        <p class="fs-help">Classi di concorso, posti di sostegno o gradi di scuola. Compare in cima al curriculum, così la scuola capisce subito il tuo profilo.</p>
+        <div class="fgrid">
+          <div class="f"><label class="l" for="posti">Classi di concorso / posti *</label><input type="text" id="posti" name="posti" placeholder="Es. A022 Italiano, storia e geografia (sec. I grado); sostegno ADMM"></div>
+          <div class="f"><label class="l" for="profilo">Presentazione breve <span class="opt">(facoltativa, 2-3 righe)</span></label><textarea id="profilo" name="profilo" placeholder="Es. Docente con esperienza su sostegno e lettere nella secondaria di I grado, disponibile da subito anche per supplenze brevi."></textarea><span class="hint">Se la lasci vuota, la scriviamo noi a partire dai tuoi dati.</span></div>
+          <div class="f s3"><label class="l" for="disponibilita">Disponibilità</label>
+            <select id="disponibilita" name="disponibilita"><option value="">—</option><option>Immediata</option><option>Immediata, anche per supplenze brevi</option><option>Immediata, anche su più scuole</option></select></div>
+        </div>
+      </fieldset>
+
+      <fieldset id="s-tit">
+        <legend>3. Titoli di studio</legend>
+        <p class="fs-help">Metti prima il titolo che ti dà accesso all'insegnamento. Aggiungi anche diploma, master o dottorato se li hai.</p>
+        <div id="rep-titoli"></div>
+        <button type="button" class="btn btn-secondary btn-sm add" data-add="titoli">+ Aggiungi titolo</button>
+      </fieldset>
+
+      <fieldset id="s-abil">
+        <legend>4. CFU, abilitazioni e specializzazioni</legend>
+        <p class="fs-help">24 CFU, percorsi abilitanti da 30/36/60 CFU, abilitazioni, specializzazione sul sostegno (TFA). Salta se non ne hai.</p>
+        <div id="rep-abil"></div>
+        <button type="button" class="btn btn-secondary btn-sm add" data-add="abil">+ Aggiungi</button>
+      </fieldset>
+
+      <fieldset id="s-serv">
+        <legend>5. Servizi nella scuola</legend>
+        <p class="fs-help">Ogni supplenza o incarico. I giorni vengono calcolati da soli (dal… al…, estremi inclusi). Salta se non hai ancora insegnato.</p>
+        <div id="rep-servizi"></div>
+        <button type="button" class="btn btn-secondary btn-sm add" data-add="servizi">+ Aggiungi servizio</button>
+      </fieldset>
+
+      <fieldset id="s-esp">
+        <legend>6. Altre esperienze di lavoro</legend>
+        <p class="fs-help">Ripetizioni, educatore, doposcuola, animazione, altri lavori. Metti prima quelle più vicine alla scuola.</p>
+        <div id="rep-esp"></div>
+        <button type="button" class="btn btn-secondary btn-sm add" data-add="esp">+ Aggiungi esperienza</button>
+      </fieldset>
+
+      <fieldset id="s-cert">
+        <legend>7. Certificazioni e corsi</legend>
+        <p class="fs-help">Certificazioni linguistiche e informatiche, corsi di formazione, CLIL, master brevi.</p>
+        <div id="rep-cert"></div>
+        <button type="button" class="btn btn-secondary btn-sm add" data-add="cert">+ Aggiungi certificazione o corso</button>
+      </fieldset>
+
+      <fieldset id="s-comp">
+        <legend>8. Lingue e competenze</legend>
+        <div class="fgrid">
+          <div class="f s3"><label class="l" for="madrelingua">Lingua madre</label><input type="text" id="madrelingua" name="madrelingua" placeholder="Italiano"></div>
+          <div class="f s3"><label class="l" for="patente">Patente</label><input type="text" id="patente" name="patente" placeholder="Es. B, automunito/a"></div>
+        </div>
+        <div id="rep-lingue"></div>
+        <button type="button" class="btn btn-secondary btn-sm add" data-add="lingue">+ Aggiungi lingua straniera</button>
+        <div class="fgrid">
+          <div class="f"><label class="l" for="digitali">Competenze digitali</label><textarea id="digitali" name="digitali" placeholder="Es. Registro elettronico (Argo, ClasseViva, Axios), Google Workspace for Education, LIM, Canva, Office"></textarea></div>
+          <div class="f"><label class="l" for="relazionali">Competenze relazionali e organizzative <span class="opt">(facoltativo)</span></label><textarea id="relazionali" name="relazionali" placeholder="Es. Lavoro in team con docenti e famiglie, gestione della classe, didattica inclusiva"></textarea></div>
+          <div class="f"><label class="l" for="ulteriori">Ulteriori informazioni <span class="opt">(facoltativo)</span></label><textarea id="ulteriori" name="ulteriori" placeholder="Es. Pubblicazioni, volontariato, progetti"></textarea></div>
+        </div>
+      </fieldset>
+    </form>
+
+    <section id="output" style="padding:12px 0 0">
+      <h2 class="section-title">I tuoi documenti</h2>
+      <p class="note" style="margin-top:-4px">Si aggiornano mentre scrivi. Controllali sempre prima di firmarli.</p>
+      <div class="out-tabs" role="tablist">
+        <button class="out-tab active" data-doc="cv" role="tab">Curriculum europeo</button>
+        <button class="out-tab" data-doc="scheda" role="tab">Scheda titoli e servizi</button>
+        <button class="out-tab" data-doc="dich" role="tab">Dichiarazione sostitutiva</button>
+      </div>
+      <div class="out-actions">
+        <button class="btn btn-primary btn-sm" id="btnPdf">⬇ Scarica PDF</button>
+        <button class="btn btn-secondary btn-sm" id="btnWord">⬇ Scarica Word</button>
+        <button class="btn btn-secondary btn-sm" id="btnHelp" type="button">Come salvo il PDF dal telefono?</button>
+      </div>
+      <div class="warn" id="pdfHelp" style="display:none;margin-bottom:14px">
+        <b>Android (Chrome):</b> tocca “Scarica PDF” → in alto scegli <b>Salva come PDF</b> → tocca l'icona PDF.<br>
+        <b>iPhone (Safari):</b> tocca “Scarica PDF” → nella schermata di stampa tocca <b>Condividi</b> (in alto) → <b>Salva su File</b>.<br>
+        <b>Computer:</b> nella finestra di stampa scegli come stampante <b>Salva come PDF</b>.
+      </div>
+      <div class="lock-cta warn">
+        🔒 Questa è un'anteprima. Per scaricare i documenti inserisci il tuo codice in alto.<div style="margin-top:10px"><a class="btn btn-wa btn-sm" data-buy href="index.html#come-pagare">💬 Acquista il codice su WhatsApp (<span data-cfg="prezzo"></span>€)</a></div>
+      </div>
+      <div class="doc-frame"><div id="docView"></div></div>
+      <p style="margin-top:22px"><button class="btn btn-secondary btn-sm" id="btnReset" type="button">Cancella tutti i miei dati da questo dispositivo</button></p>
+    </section>
+  </main>
+</div>
+
+<div class="gen-bar">
+  <div class="wrap">
+    <span class="saved" id="savedMsg">I dati si salvano da soli su questo dispositivo.</span>
+    <a class="btn btn-blue btn-sm" href="#output">Vedi i miei documenti ↓</a>
+  </div>
+</div>
+
+<div id="print-root"></div>
+
+<script src="config.js"></script>
+<script src="codes.js"></script>
+<script src="site.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
