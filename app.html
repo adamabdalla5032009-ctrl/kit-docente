@@ -13,7 +13,7 @@
 <header class="top">
   <div class="wrap">
     <a class="logo" href="index.html"><span class="logo-mark">KD</span>Kit Candidatura Docente</a>
-    <nav><a data-buy href="index.html#come-pagare"><b>💬 Acquista</b></a></nav>
+    <nav><a class="hide-sm" href="#" data-help>❓ Guida</a><a data-buy href="index.html#come-pagare"><b>💬 Acquista</b></a></nav>
   </div>
 </header>
 
@@ -21,6 +21,7 @@
   <div class="wrap">
     <h1>Compila i tuoi dati</h1>
     <p>Circa 3 minuti. I campi con <b>*</b> sono necessari, gli altri compilali solo se ti riguardano. Tutto resta salvato solo su questo dispositivo.</p>
+    <div class="info-bar warn" id="inappWarn" hidden>⚠️ Stai usando il browser interno di Facebook o Instagram: qui il PDF potrebbe non scaricarsi e i dati potrebbero non restare salvati. Tocca <b>⋯</b> in alto e scegli <b>Apri nel browser</b> (Chrome o Safari).</div>
     <div class="status">
       <span id="badge" class="badge badge-lock">🔒 Modalità anteprima</span>
       <form class="unlock" id="unlockForm" autocomplete="off">
@@ -30,6 +31,12 @@
       <a class="btn btn-wa btn-sm" id="noCode" data-buy href="index.html#come-pagare">💬 Non hai il codice? Acquista su WhatsApp</a>
     </div>
     <div class="unlock-msg" id="unlockMsg"></div>
+    <div class="unlock-msg" id="codeHelp" hidden>Hai già pagato e il codice non va? <a href="#" data-report>Scrivici su WhatsApp</a>: lo risolviamo subito.</div>
+    <div class="head-tools">
+      <button class="btn btn-secondary btn-sm" id="btnExample" type="button" hidden>👀 Vedi un esempio già compilato</button>
+      <a class="btn btn-secondary btn-sm" href="#" data-help>❓ Come funziona</a>
+    </div>
+    <div class="info-bar example-bar" id="exampleBar" hidden>👀 Stai guardando un <b>esempio con dati inventati</b>. Guarda i documenti in fondo, poi <button type="button" class="linkbtn" id="btnClearExample">cancella l'esempio e inserisci i tuoi dati</button>.</div>
   </div>
 </div>
 
@@ -160,10 +167,17 @@
   </main>
 </div>
 
+<footer class="app-foot">
+  <div class="wrap">
+    <p class="foot-links"><a href="guida.html">📖 Guida completa</a> · <a href="#" data-report>⚠️ Segnala un problema</a> · <a href="termini.html">Termini e privacy</a> · <a href="index.html">Home</a></p>
+    <p>Servizio indipendente, non affiliato al Ministero dell'Istruzione e del Merito. Venditore: <span data-cfg="venditore"></span>.</p>
+  </div>
+</footer>
+
 <div class="gen-bar">
   <div class="wrap">
     <span class="saved" id="savedMsg">I dati si salvano da soli su questo dispositivo.</span>
-    <a class="btn btn-blue btn-sm" href="#output">Vedi i miei documenti ↓</a>
+    <span class="gen-btns"><button class="btn btn-secondary btn-sm" type="button" data-help>❓ Guida</button><a class="btn btn-blue btn-sm" href="#output">Vedi documenti ↓</a></span>
   </div>
 </div>
 

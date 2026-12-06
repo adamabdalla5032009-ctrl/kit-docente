@@ -69,7 +69,7 @@
     ]}
   };
 
-  var state = { campi:{}, titoli:[], abil:[], servizi:[], esp:[], cert:[], lingue:[] };
+  var state = { campi:{}, titoli:[], abil:[], servizi:[], esp:[], cert:[], lingue:[], esempio:false };
 
   function fieldHTML(rep, i, f, val){
     var id = rep+'_'+i+'_'+f.k, v = val == null ? '' : val, input;
@@ -394,7 +394,8 @@
       if (CODES.indexOf(h) !== -1){
         localStorage.setItem(UNLOCK, h); setUnlocked(true);
         msg.textContent = 'Codice valido! Ora puoi scaricare i tuoi documenti.'; msg.style.color = '#137a3e';
-      } else { msg.textContent = 'Codice non valido. Controlla di averlo scritto bene (es. KCD-7KQ2-M9XA).'; msg.style.color = '#b42318'; }
+        $('#codeHelp').hidden = true;
+      } else { msg.textContent = 'Codice non valido. Controlla di averlo scritto bene (es. KCD-7KQ2-M9XA).'; msg.style.color = '#b42318'; $('#codeHelp').hidden = false; }
     });
   });
 
@@ -415,6 +416,7 @@
       $('#codeInput').focus();
       return false;
     }
+    if (state.esempio && !confirm('Questi sono i dati di ESEMPIO, non i tuoi. Vuoi scaricarli lo stesso?')) return false;
     var m = missing();
     if (m.length && !confirm('Mancano alcuni dati: ' + m.join(', ') + '.\n\nVuoi scaricare lo stesso?')) return false;
     return true;
@@ -464,6 +466,7 @@
   $('#kitForm').addEventListener('change', onInput);
   function onInput(e){
     var el = e.target;
+    if (state.esempio && (el.id === 'nome' || el.id === 'cognome' || el.id === 'cf')){ state.esempio = false; exampleUI(); }
     if (el.dataset.rep){ state[el.dataset.rep][+el.dataset.i][el.dataset.k] = el.value; }
     else if (el.id){ state.campi[el.id] = el.value; }
     save(); update();
@@ -475,5 +478,50 @@
   });
   $$('.doc-frame').forEach(function(f){ f.addEventListener('copy', function(e){ if (!isUnlocked()) e.preventDefault(); }); f.addEventListener('contextmenu', function(e){ if (!isUnlocked()) e.preventDefault(); }); });
 
-  load(); checkStored(); update();
+  /* ---------- example ---------- */
+  var EXAMPLE = {
+    campi: { nome:'Giulia', cognome:'Esposito', genere:'f', luogoNascita:'Napoli (NA)', dataNascita:'1994-03-12', cf:'XXXXXXXXXXXXXXXX', cittadinanza:'Italiana',
+      indirizzo:'Via Roma 1', cap:'20100', comune:'Milano', prov:'MI', tel:'333 000 0000', email:'giulia.esempio@email.it', pec:'', luogoFirma:'Milano',
+      posti:'A022 Italiano, storia e geografia (sec. I grado); A012 Discipline letterarie (sec. II grado); sostegno ADMM', profilo:'',
+      disponibilita:'Immediata, anche per supplenze brevi', madrelingua:'Italiano', patente:'B, automunita',
+      digitali:'Registro elettronico (Argo, ClasseViva), Google Workspace for Education, LIM, Canva, Office',
+      relazionali:'Lavoro in team con docenti e famiglie, gestione della classe, didattica inclusiva', ulteriori:'' },
+    titoli: [{ tipo:'Laurea magistrale', nome:'Filologia moderna', classe:'LM-14', ente:'Università degli Studi di Napoli Federico II', data:'2019-10-24', voto:'110/110 e lode' }],
+    abil: [
+      { tipo:'24 CFU nelle discipline antropo-psico-pedagogiche (D.M. 616/2017)', classe:'', ente:'Università degli Studi di Napoli Federico II', data:'2020-06-15' },
+      { tipo:'Percorso abilitante da 60 CFU', classe:'A022', ente:'Università degli Studi di Milano', data:'2025-07-10' }
+    ],
+    servizi: [
+      { scuola:'I.C. "G. Verdi"', comune:'Milano', posto:'A022', tipo:'Supplenza fino al termine delle attività didattiche', dal:'2025-10-06', al:'2026-01-11', ore:'18', natura:'Statale' },
+      { scuola:'I.C. "A. Manzoni"', comune:'Milano', posto:'Sostegno ADMM', tipo:'Supplenza annuale', dal:'2024-09-12', al:'2025-03-14', ore:'18', natura:'Statale' },
+      { scuola:'I.C. "G. Parini"', comune:'Monza', posto:'A022', tipo:'Supplenza breve e saltuaria', dal:'2024-01-15', al:'2024-02-29', ore:'12', natura:'Statale' }
+    ],
+    esp: [{ ruolo:'Tutor doposcuola', datore:'Cooperativa Il Faro, Napoli', dal:'2019-11-01', al:'2022-06-30', desc:'Supporto allo studio per alunni della secondaria, anche con BES' }],
+    cert: [
+      { tipo:'Certificazione linguistica', nome:'Cambridge B2 First', ente:'Cambridge Assessment English', data:'2018-05-20', dett:'B2' },
+      { tipo:'Certificazione informatica', nome:'EIPASS 7 moduli', ente:'Certipass', data:'2021-02-10', dett:'' }
+    ],
+    lingue: [{ lingua:'Inglese', livello:'B2', cert:'Cambridge B2 First' }, { lingua:'Francese', livello:'B1', cert:'' }]
+  };
+  function hasData(){ return !!(C('nome') || C('cognome') || C('cf') || titoliF().length || servSorted().length); }
+  function exampleUI(){
+    $('#exampleBar').hidden = !state.esempio;
+    $('#btnExample').hidden = state.esempio || hasData();
+  }
+  $('#btnExample').addEventListener('click', function(){
+    if (hasData() && !confirm('Vuoi sostituire i dati che hai inserito con un esempio?')) return;
+    var ex = JSON.parse(JSON.stringify(EXAMPLE));
+    Object.keys(REP).forEach(function(k){ state[k] = ex[k] || []; });
+    state.campi = ex.campi; state.esempio = true;
+    $$('#kitForm [id]').forEach(function(el){ if (!el.dataset.rep && (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA')) el.value = state.campi[el.id] || (el.tagName === 'SELECT' ? el.options[0].value : ''); });
+    Object.keys(REP).forEach(renderRep);
+    save(); update(); exampleUI();
+    $('#output').scrollIntoView({behavior:'smooth'});
+  });
+  $('#btnClearExample').addEventListener('click', function(){
+    localStorage.removeItem(STORE); location.reload();
+  });
+  $('#kitForm').addEventListener('input', function(){ if (!state.esempio) $('#btnExample').hidden = hasData(); });
+
+  load(); checkStored(); update(); exampleUI();
 })();
