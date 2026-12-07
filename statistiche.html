@@ -116,19 +116,27 @@
 
   var keys = ['visite','visitatori'].concat(days.map(function(d){ return d.key; }), PAGINE.map(function(p){ return 'pagina-' + p[0]; }), FONTI.map(function(f){ return 'fonte-' + f[0]; }), AZIONI.map(function(a){ return a[0]; }));
 
-  function getOne(k){
+  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function getOne(k, tries){
+    tries = tries || 0;
     return fetch(GET + k, {cache:'no-store'}).then(function(r){
       if (r.status === 404) return 0;
-      if (r.status === 429) throw new Error('troppe');
+      if (r.status === 429){
+        if (tries >= 2) throw new Error('troppe');
+        $('err').hidden = false; $('err').textContent = 'Il contatore chiede di andare più piano: riprovo da solo tra 10 secondi…';
+        return wait(10500).then(function(){ return getOne(k, tries + 1); });
+      }
       return r.json().then(function(j){ return j.value || 0; });
     });
   }
   function getAll(){
+    // al massimo 5 richieste ogni 2 secondi: il servizio ne permette 30 ogni 10 secondi
     var out = {}, idx = 0;
     function next(){
       if (idx >= keys.length) return Promise.resolve(out);
-      var batch = keys.slice(idx, idx + 6); idx += 6;
-      return Promise.all(batch.map(function(k){ return getOne(k).then(function(v){ out[k] = v; }); })).then(next);
+      var batch = keys.slice(idx, idx + 5); idx += 5;
+      return Promise.all(batch.map(function(k){ return getOne(k).then(function(v){ out[k] = v; }); }))
+        .then(function(){ return idx < keys.length ? wait(2000) : null; }).then(next);
     }
     return next();
   }
@@ -159,6 +167,7 @@
   function load(){
     $('err').hidden = true; $('reload').disabled = true;
     getAll().then(function(v){
+      $('err').hidden = true;
       $('t-oggi').textContent = fmt(v[days[6].key] || 0);
       $('t-vis').textContent = fmt(v.visitatori || 0);
       $('t-visite').textContent = fmt(v.visite || 0);
