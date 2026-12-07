@@ -20,6 +20,7 @@
       return Array.prototype.map.call(new Uint8Array(h), function(b){ return b.toString(16).padStart(2,'0'); }).join('');
     });
   }
+  function track(k){ if (window.kitHit) window.kitHit(k); }
   function normCode(c){ return (c||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
 
   /* ---------- repeaters ---------- */
@@ -393,7 +394,7 @@
     sha256(code).then(function(h){
       if (CODES.indexOf(h) !== -1){
         localStorage.setItem(UNLOCK, h); setUnlocked(true);
-        msg.textContent = 'Codice valido! Ora puoi scaricare i tuoi documenti.'; msg.style.color = '#137a3e';
+        msg.textContent = 'Codice valido! Ora puoi scaricare i tuoi documenti.'; msg.style.color = '#137a3e'; track('sblocchi');
         $('#codeHelp').hidden = true;
       } else { msg.textContent = 'Codice non valido. Controlla di averlo scritto bene (es. KCD-7KQ2-M9XA).'; msg.style.color = '#b42318'; $('#codeHelp').hidden = false; }
     });
@@ -423,6 +424,7 @@
   }
   $('#btnPdf').addEventListener('click', function(){
     if (!guard()) return;
+    track('download-pdf');
     var html = DOCS[current](), root = $('#print-root');
     root.innerHTML = html;
     var name = root.firstElementChild.getAttribute('data-name');
@@ -442,6 +444,7 @@
     '@page Section1{size:21cm 29.7cm;margin:1.6cm 1.5cm}div.Section1{page:Section1}';
   $('#btnWord').addEventListener('click', function(){
     if (!guard()) return;
+    track('download-word');
     var tmp = document.createElement('div'); tmp.innerHTML = DOCS[current]();
     var docEl = tmp.firstElementChild, name = docEl.getAttribute('data-name');
     var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + esc(name) + '</title><style>' + WORD_CSS + '</style></head><body><div class="Section1">' + docEl.innerHTML + '</div></body></html>';
@@ -509,6 +512,7 @@
     $('#btnExample').hidden = state.esempio || hasData();
   }
   $('#btnExample').addEventListener('click', function(){
+    track('clic-esempio');
     if (hasData() && !confirm('Vuoi sostituire i dati che hai inserito con un esempio?')) return;
     var ex = JSON.parse(JSON.stringify(EXAMPLE));
     Object.keys(REP).forEach(function(k){ state[k] = ex[k] || []; });

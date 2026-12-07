@@ -126,4 +126,29 @@
   /* ---------- in-app browser warning (Facebook / Instagram) ---------- */
   var w = document.getElementById('inappWarn');
   if (w && IN_APP) w.hidden = false;
+
+  /* ---------- contatore visite anonimo: conta solo numeri, mai i dati del modulo ---------- */
+  var NS = 'kd-37bac74e', API = 'https://abacus.jasoncameron.dev/hit/' + NS + '/';
+  var noTrack = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  try { if (localStorage.getItem('kcd_notrack') === '1') noTrack = true; } catch(e){}
+  function hit(k){ if (noTrack) return; try { fetch(API + k, {keepalive:true}).catch(function(){}); } catch(e){} }
+  window.kitHit = hit;
+  var pg = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
+  var now = new Date(), day = now.getFullYear() + String(now.getMonth()+1).padStart(2,'0') + String(now.getDate()).padStart(2,'0');
+  hit('visite'); hit('pagina-' + pg);
+  try {
+    if (!localStorage.getItem('kcd_seen')) { localStorage.setItem('kcd_seen', '1'); hit('visitatori'); }
+    if (localStorage.getItem('kcd_seen_day') !== day) {
+      localStorage.setItem('kcd_seen_day', day); hit('giorno-' + day);
+      var ref = document.referrer || '';
+      var src = /fbclid=/.test(location.search) || /facebook\.com|fb\.com/.test(ref) ? 'facebook' : /instagram\.com/.test(ref) ? 'instagram' :
+        /whatsapp/.test(ref) ? 'whatsapp' : (!ref || ref.indexOf(location.host) !== -1) ? 'diretto' : 'altro';
+      hit('fonte-' + src);
+    }
+  } catch(e){}
+  document.addEventListener('click', function(e){
+    var el = e.target.closest && e.target.closest('[data-buy],[data-report],[data-ask],[data-help]');
+    if (!el) return;
+    hit(el.hasAttribute('data-buy') ? 'clic-acquista' : el.hasAttribute('data-report') ? 'clic-segnala' : el.hasAttribute('data-ask') ? 'clic-domanda' : 'apri-guida');
+  }, true);
 })();

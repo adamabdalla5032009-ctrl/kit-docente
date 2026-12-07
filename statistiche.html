@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statistiche – Kit Candidatura Docente</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="style.css">
+<style>
+  .st-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .st-head h1{font-size:clamp(26px,4vw,34px);margin:0}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+  @media (max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)}}
+  .tile{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .tile .lab{font-size:14px;color:var(--muted);font-weight:600}
+  .tile .val{font-size:34px;font-weight:800;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+  .tile .sub{font-size:13px;color:var(--muted)}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:18px}
+  .panel h2{font-size:18px;margin:0 0 4px}
+  .panel .hint{display:block;margin-bottom:12px}
+  .chart{position:relative;display:flex;align-items:flex-end;gap:2px;height:180px;border-bottom:1px solid #cdd4e3;padding-top:22px}
+  .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative;cursor:default}
+  .bar{width:min(36px,70%);background:#1f46b8;border-radius:4px 4px 0 0;min-height:0}
+  .col:hover .bar{background:#163591}
+  .col .v{position:absolute;font-size:13px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  .xl{display:flex;gap:2px;margin-top:6px}
+  .xl span{flex:1;text-align:center;font-size:12px;color:var(--muted)}
+  .tip{position:absolute;pointer-events:none;background:#13203b;color:#fff;font-size:13px;padding:6px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:2}
+  table.st{width:100%;border-collapse:collapse;font-size:15px}
+  table.st td{padding:8px 4px;border-bottom:1px solid var(--line)}
+  table.st td.n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;width:90px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:760px){.grid2{grid-template-columns:1fr}}
+  .err{color:#b42318;font-size:14px;margin-top:8px}
+</style>
+</head>
+<body data-nofab>
+<header class="top"><div class="wrap"><a class="logo" href="index.html"><span class="logo-mark">KD</span>Kit Candidatura Docente</a></div></header>
+
+<section style="padding-top:28px">
+<div class="wrap">
+  <div class="st-head">
+    <div>
+      <h1>📊 Statistiche del sito</h1>
+      <p class="note" style="margin:4px 0 0">Pagina privata: non è collegata da nessuna parte del sito. Conta solo numeri anonimi.</p>
+    </div>
+    <button class="btn btn-blue btn-sm" id="reload" type="button">↻ Aggiorna</button>
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><div class="lab">Visitatori oggi</div><div class="val" id="t-oggi">…</div><div class="sub">persone diverse</div></div>
+    <div class="tile"><div class="lab">Visitatori totali</div><div class="val" id="t-vis">…</div><div class="sub">persone diverse</div></div>
+    <div class="tile"><div class="lab">Pagine viste</div><div class="val" id="t-visite">…</div><div class="sub">tutte le aperture</div></div>
+    <div class="tile"><div class="lab">Clic su "Acquista"</div><div class="val" id="t-buy">…</div><div class="sub" id="t-rate">&nbsp;</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>Visitatori negli ultimi 7 giorni</h2>
+    <span class="hint">Persone diverse al giorno. Passa sopra una colonna per il dettaglio.</span>
+    <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
+    <div class="xl" id="xl"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h2>Da dove arrivano</h2>
+      <span class="hint">Prima visita del giorno di ogni persona.</span>
+      <table class="st" id="tb-fonti"></table>
+    </div>
+    <div class="panel">
+      <h2>Pagine aperte</h2>
+      <span class="hint">Tutte le aperture.</span>
+      <table class="st" id="tb-pagine"></table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Cosa fanno nel sito</h2>
+    <span class="hint">"Codici attivati" conta i codici inseriti con successo: confrontalo con le vendite nel tuo file.</span>
+    <table class="st" id="tb-azioni"></table>
+  </div>
+
+  <div class="panel">
+    <h2>Il tuo dispositivo</h2>
+    <p class="note" id="me" style="margin:0 0 10px"></p>
+    <button class="btn btn-secondary btn-sm" id="toggleMe" type="button"></button>
+  </div>
+  <p class="err" id="err" hidden></p>
+</div>
+</section>
+
+<script>
+(function(){
+  var NS = 'kd-37bac74e', GET = 'https://abacus.jasoncameron.dev/get/' + NS + '/';
+  var $ = function(id){ return document.getElementById(id); };
+
+  // Questo dispositivo non viene contato (così le tue visite non falsano i numeri)
+  if (localStorage.getItem('kcd_notrack') === null) localStorage.setItem('kcd_notrack', '1');
+  function meUI(){
+    var off = localStorage.getItem('kcd_notrack') === '1';
+    $('me').textContent = off ? '✓ Le visite da questo dispositivo NON vengono contate.' : 'Le visite da questo dispositivo vengono contate come quelle dei clienti.';
+    $('toggleMe').textContent = off ? 'Torna a contare questo dispositivo' : 'Non contare questo dispositivo';
+  }
+  $('toggleMe').addEventListener('click', function(){ localStorage.setItem('kcd_notrack', localStorage.getItem('kcd_notrack') === '1' ? '0' : '1'); meUI(); });
+  meUI();
+
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function dayKey(d){ return d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()); }
+  var GG = ['dom','lun','mar','mer','gio','ven','sab'];
+  var days = [];
+  for (var i = 6; i >= 0; i--){ var d = new Date(); d.setDate(d.getDate() - i); days.push({key:'giorno-' + dayKey(d), label: i === 0 ? 'oggi' : GG[d.getDay()] + ' ' + d.getDate(), full: d.toLocaleDateString('it-IT', {weekday:'long', day:'numeric', month:'long'})}); }
+
+  var PAGINE = [['index','Home'],['app','Modulo'],['guida','Guida'],['termini','Termini e privacy']];
+  var FONTI = [['facebook','Facebook'],['instagram','Instagram'],['whatsapp','WhatsApp'],['diretto','Link diretto / app'],['altro','Altri siti']];
+  var AZIONI = [['clic-acquista','💬 Clic su "Acquista"'],['clic-esempio','👀 Hanno provato l\'esempio'],['apri-guida','❓ Hanno aperto la Guida'],['clic-domanda','💬 Clic su "Fai una domanda"'],['clic-segnala','⚠️ Clic su "Segnala un problema"'],['sblocchi','🔑 Codici attivati'],['download-pdf','⬇ Download PDF'],['download-word','⬇ Download Word']];
+
+  var keys = ['visite','visitatori'].concat(days.map(function(d){ return d.key; }), PAGINE.map(function(p){ return 'pagina-' + p[0]; }), FONTI.map(function(f){ return 'fonte-' + f[0]; }), AZIONI.map(function(a){ return a[0]; }));
+
+  function getOne(k){
+    return fetch(GET + k, {cache:'no-store'}).then(function(r){
+      if (r.status === 404) return 0;
+      if (r.status === 429) throw new Error('troppe');
+      return r.json().then(function(j){ return j.value || 0; });
+    });
+  }
+  function getAll(){
+    var out = {}, idx = 0;
+    function next(){
+      if (idx >= keys.length) return Promise.resolve(out);
+      var batch = keys.slice(idx, idx + 6); idx += 6;
+      return Promise.all(batch.map(function(k){ return getOne(k).then(function(v){ out[k] = v; }); })).then(next);
+    }
+    return next();
+  }
+  function fmt(n){ return Number(n).toLocaleString('it-IT'); }
+  function rows(el, list, prefix, v){
+    $(el).innerHTML = list.map(function(x){ return '<tr><td>' + x[1] + '</td><td class="n">' + fmt(v[prefix + x[0]] || 0) + '</td></tr>'; }).join('');
+  }
+  function chart(v){
+    var vals = days.map(function(d){ return v[d.key] || 0; }), max = Math.max.apply(null, vals.concat([1]));
+    var maxIdx = vals.indexOf(Math.max.apply(null, vals));
+    var html = '<div class="tip" id="tip"></div>';
+    days.forEach(function(d, i){
+      var h = Math.round(vals[i] / max * 100);
+      var lab = (i === 6 || (i === maxIdx && vals[i] > 0)) ? '<span class="v" style="bottom:calc(' + h + '% + 4px)">' + fmt(vals[i]) + '</span>' : '';
+      html += '<div class="col" data-i="' + i + '">' + lab + '<div class="bar" style="height:' + h + '%"></div></div>';
+    });
+    $('chart').innerHTML = html;
+    $('xl').innerHTML = days.map(function(d){ return '<span>' + d.label + '</span>'; }).join('');
+    var tip = $('tip');
+    Array.prototype.forEach.call(document.querySelectorAll('.col'), function(c){
+      c.addEventListener('mouseenter', function(){
+        var i = +c.getAttribute('data-i'); tip.textContent = days[i].full + ': ' + fmt(vals[i]) + ' visitatori';
+        tip.style.display = 'block'; tip.style.left = (c.offsetLeft + c.offsetWidth / 2) + 'px'; tip.style.top = (c.querySelector('.bar').offsetTop + 22) + 'px';
+      });
+      c.addEventListener('mouseleave', function(){ tip.style.display = 'none'; });
+    });
+  }
+  function load(){
+    $('err').hidden = true; $('reload').disabled = true;
+    getAll().then(function(v){
+      $('t-oggi').textContent = fmt(v[days[6].key] || 0);
+      $('t-vis').textContent = fmt(v.visitatori || 0);
+      $('t-visite').textContent = fmt(v.visite || 0);
+      $('t-buy').textContent = fmt(v['clic-acquista'] || 0);
+      $('t-rate').textContent = v.visitatori ? (Math.round((v['clic-acquista'] || 0) / v.visitatori * 1000) / 10).toLocaleString('it-IT') + '% dei visitatori' : ' ';
+      chart(v);
+      rows('tb-fonti', FONTI, 'fonte-', v);
+      rows('tb-pagine', PAGINE, 'pagina-', v);
+      rows('tb-azioni', AZIONI, '', v);
+    }).catch(function(e){
+      $('err').hidden = false;
+      $('err').textContent = e.message === 'troppe' ? 'Troppi aggiornamenti di seguito: aspetta 10 secondi e premi di nuovo "Aggiorna".' : 'Non riesco a leggere il contatore in questo momento. Controlla la connessione e riprova.';
+    }).then(function(){ setTimeout(function(){ $('reload').disabled = false; }, 4000); });
+  }
+  $('reload').addEventListener('click', load);
+  load();
+})();
+</script>
+</body>
+</html>
